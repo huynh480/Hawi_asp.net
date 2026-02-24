@@ -1,0 +1,102 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using shopping_TTDN.Models;
+using shopping_TTDN.Models.ViewModels;
+using shopping_TTDN.Respository;
+using System.Text.Json;
+
+namespace shopping_TTDN.Controllers
+{
+    public class CartController : Controller
+    {
+        private const string SessionKey = "Cart";
+
+        public IActionResult Index()
+        {
+            var cartItems = HttpContext.Session.GetJson<List<CartItemModel>>(SessionKey) ?? new List<CartItemModel>();
+            var vm = new CartItemViewModel
+            {
+                CartItems = cartItems,
+                GrandTotal = cartItems.Sum(x => x.Price * x.Quantity)
+            };
+            return View(vm);
+        }
+
+        [HttpPost]
+        public IActionResult Add([FromBody] CartItemModel item)
+        {
+            if (item == null || item.ProductId == 0)
+                return BadRequest(new { success = false, message = "Invalid item" });
+
+            var cart = HttpContext.Session.GetJson<List<CartItemModel>>(SessionKey) ?? new List<CartItemModel>();
+            var exist = cart.FirstOrDefault(c => c.ProductId == item.ProductId);
+            if (exist == null)
+            {
+                item.Quantity = item.Quantity <= 0 ? 1 : item.Quantity;
+                cart.Add(item);
+            }
+            else
+            {
+                exist.Quantity += item.Quantity <= 0 ? 1 : item.Quantity;
+            }
+            HttpContext.Session.SetJson(SessionKey, cart);
+            return Json(new { success = true, count = cart.Sum(c => c.Quantity) });
+        }
+
+        [HttpPost]
+        public IActionResult Update([FromBody] CartItemModel item)
+        {
+            if (item == null || item.ProductId == 0)
+                return BadRequest(new { success = false });
+
+            var cart = HttpContext.Session.GetJson<List<CartItemModel>>(SessionKey) ?? new List<CartItemModel>();
+            var exist = cart.FirstOrDefault(c => c.ProductId == item.ProductId);
+            if (exist != null)
+            {
+                exist.Quantity = Math.Max(1, item.Quantity);
+                HttpContext.Session.SetJson(SessionKey, cart);
+            }
+            return Json(new { success = true });
+        }
+
+        [HttpPost]
+        public IActionResult Remove([FromBody] JsonElement payload)
+        {
+            int productId = 0;
+            try
+            {
+                if (payload.ValueKind == JsonValueKind.Number)
+                {
+                    productId = payload.GetInt32();
+                }
+                else if (payload.ValueKind == JsonValueKind.Object && payload.TryGetProperty("productId", out var p))
+                {
+                    productId = p.GetInt32();
+                }
+            }
+            catch { }
+
+            if (productId == 0) return BadRequest(new { success = false });
+
+            var cart = HttpContext.Session.GetJson<List<CartItemModel>>(SessionKey) ?? new List<CartItemModel>();
+            var exist = cart.FirstOrDefault(c => c.ProductId == productId);
+            if (exist != null)
+            {
+                cart.Remove(exist);
+                HttpContext.Session.SetJson(SessionKey, cart);
+            }
+            return Json(new { success = true, count = cart.Sum(c => c.Quantity) });
+        }
+
+        [HttpPost]
+        public IActionResult Clear()
+        {
+            HttpContext.Session.Remove(SessionKey);
+            return Json(new { success = true });
+        }
+
+        public IActionResult Checkout()
+        {
+            return View("~/Views/Checkout/Index.cshtml");
+        }
+    }
+}

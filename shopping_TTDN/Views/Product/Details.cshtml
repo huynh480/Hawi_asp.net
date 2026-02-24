@@ -1,0 +1,102 @@
+﻿@model shopping_TTDN.Models.ProductModel
+
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb bg-transparent p-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            @if (Model?.Category != null)
+            {
+                <li class="breadcrumb-item">
+                    <a asp-controller="Category" asp-action="Index" asp-route-slug="@Model.Category.Slug">
+                        @Model.Category.Name
+                    </a>
+                </li>
+            }
+            <li class="breadcrumb-item active" aria-current="page">@Model?.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-12 col-md-4 col-lg-3">
+            <div class="card border-0 shadow-sm">
+                <img src="~/images/@Model.Image" class="img-fluid rounded-top" alt="@Model.Name" style="object-fit:cover; aspect-ratio: 3/4;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-secondary">@Model?.Category?.Name</span>
+                        <small class="text-muted">SKU: #@Model?.Id</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-8 col-lg-9">
+            <h1 class="h3 fw-bold mb-2">@Model?.Name</h1>
+
+            <div class="d-flex flex-wrap align-items-center mb-3 gap-3">
+                <h2 class="h4 text-danger fw-bold mb-0">@Model.Price.ToString("#,##0") đ</h2>
+                <div class="text-muted small">
+                    <div><strong>Tác giả:</strong> @Model?.Author</div>
+                    <div>
+                        <strong>Nhà xuất bản:</strong>
+                        @if (Model?.Publisher != null)
+                        {
+                            <a asp-controller="Publisher" asp-action="Index" asp-route-slug="@Model.Publisher.Slug">
+                                @Model.Publisher.Name
+                            </a>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h5 class="fw-semibold border-bottom pb-2">Giới thiệu nội dung</h5>
+                <p class="text-secondary" style="line-height:1.7;">
+                    @Html.Raw((Model?.Description ?? "").Replace("\r\n", "<br />").Replace("\n", "<br />"))
+                </p>
+            </div>
+
+            <div class="d-flex gap-2 mb-4">
+                <a asp-action="Add" asp-controller="Cart" asp-route-id="@Model.Id" class="btn btn-default add-to-cart">
+                    <i class="fa fa-shopping-cart"></i> Thêm vào giỏ hàng
+                </a>
+            </div>
+
+            <div class="mt-5 pt-4 border-top">
+                <h5 class="mb-3">Sách cùng thể loại</h5>
+                <div class="row row-cols-2 row-cols-md-4 g-3">
+                    @if (ViewBag.RelatedProducts is IEnumerable<shopping_TTDN.Models.ProductModel> related && related.Any())
+                    {
+                        foreach (var item in related)
+                        {
+                            <div class="col">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <a asp-controller="Product" asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none">
+                                        <img src="~/images/@item.Image" class="card-img-top" style="aspect-ratio:2/3; object-fit:cover;" alt="@item.Name" />
+                                    </a>
+                                    <div class="card-body p-2 text-center">
+                                        <h6 class="mb-1 text-truncate" title="@item.Name">
+                                            <a asp-controller="Product" asp-action="Details" asp-route-id="@item.Id" class="text-dark text-decoration-none">
+                                                @item.Name
+                                            </a>
+                                        </h6>
+                                        <div class="small text-danger fw-bold">@item.Price.ToString("#,##0") đ</div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-12">
+                            <p class="text-muted mb-0">Không có sách liên quan.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

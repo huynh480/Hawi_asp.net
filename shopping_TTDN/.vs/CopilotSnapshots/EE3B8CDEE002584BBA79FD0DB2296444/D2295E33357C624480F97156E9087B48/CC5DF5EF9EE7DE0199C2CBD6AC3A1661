@@ -1,0 +1,68 @@
+﻿@model IEnumerable<shopping_TTDN.Models.PublisherModel>
+
+@{
+    ViewData["Title"] = "Qu?n lý Nhà xu?t b?n";
+}
+
+<div class="container-fluid mt-4">
+    <h2>Qu?n lý Nhà xu?t b?n</h2>
+
+    <p>
+        <a asp-area="Admin" asp-controller="Publisher" asp-action="Create" class="btn btn-primary">Thêm nhà xu?t b?n m?i</a>
+    </p>
+
+    @if (TempData["success"] != null)
+    {
+        <div class="alert alert-success">@TempData["success"]</div>
+    }
+
+    @if (TempData["error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["error"]</div>
+    }
+
+    <table class="table table-bordered table-striped">
+        <thead class="thead-dark">
+            <tr>
+                <th>Tên nhà xu?t b?n</th>
+                <th>Slug</th>
+                <th>Mô t?</th>
+                <th>Tr?ng thái</th>
+                <th>Hành ??ng</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td><code>@item.Slug</code></td>
+                        <td>@(item.Description?.Length > 50 ? item.Description.Substring(0, 50) + "..." : item.Description)</td>
+                        <td>
+                            @if (item.Status == 1)
+                            {
+                                <span class="badge bg-success">Kích ho?t</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Vô hi?u</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-area="Admin" asp-controller="Publisher" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">S?a</a>
+                            <a asp-area="Admin" asp-controller="Publisher" asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('B?n ch?c ch?n mu?n xóa nhà xu?t b?n này?');">Xóa</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-center">Không có nhà xu?t b?n nào</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

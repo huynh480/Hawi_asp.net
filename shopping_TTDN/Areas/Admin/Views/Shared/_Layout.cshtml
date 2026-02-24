@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hawi - Cửa hàng bán sách trực tuyến">
+    <meta name="author" content="">
+    <title>Admin - HAWI</title>
+    <link href="~/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/css/font-awesome.min.css" rel="stylesheet">
+    <link href="~/css/prettyPhoto.css" rel="stylesheet">
+    <link href="~/css/price-range.css" rel="stylesheet">
+    <link href="~/css/animate.css" rel="stylesheet">
+    <link href="~/css/main.css" rel="stylesheet">
+    <link href="~/css/responsive.css" rel="stylesheet">
+    <link rel="shortcut icon" href="images/ico/favicon.ico">
+    <style>
+        .admin-header {
+            background-color: #2c3e50;
+            padding: 15px 0;
+            color: white;
+        }
+        .admin-header a {
+            color: white;
+            text-decoration: none;
+        }
+        .admin-header a:hover {
+            color: #3498db;
+        }
+        .admin-nav .nav-link {
+            color: white;
+            padding: 8px 15px;
+            margin: 0 5px;
+            border-radius: 4px;
+        }
+        .admin-nav .nav-link:hover {
+            background-color: #34495e;
+        }
+        .admin-nav .nav-link.active {
+            background-color: #3498db;
+        }
+        .admin-logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #3498db;
+        }
+    </style>
+</head>
+<body>
+    <header id="header">
+        <div class="admin-header">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-sm-3">
+                        <div class="admin-logo">
+                            <i class="fa fa-cogs"></i> ADMIN - HAWI
+                        </div>
+                    </div>
+                    <div class="col-sm-9">
+                        <nav class="admin-nav">
+                            <ul class="nav navbar-nav">
+                                <li>
+                                    <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="nav-link">
+                                        <i class="fa fa-book"></i> Quản lý Sách
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="nav-link">
+                                        <i class="fa fa-list"></i> Danh mục
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-area="Admin" asp-controller="Publisher" asp-action="Index" class="nav-link">
+                                        <i class="fa fa-building"></i> Nhà xuất bản
+                                    </a>
+                                </li>
+                                <li class="dropdown pull-right">
+                                    <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">
+                                        <i class="fa fa-user"></i> Tài khoản <b class="caret"></b>
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a href="#"><i class="fa fa-user"></i> Hồ sơ</a></li>
+                                        <li><a href="#"><i class="fa fa-lock"></i> Đổi mật khẩu</a></li>
+                                        <li class="divider"></li>
+                                        <li><a href="#"><i class="fa fa-sign-out"></i> Đăng xuất</a></li>
+                                    </ul>
+                                </li>
+                                <li class="pull-right">
+                                    <a asp-controller="Home" asp-action="Index" class="nav-link">
+                                        <i class="fa fa-home"></i> Về trang chủ
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section>
+        <div class="container mt-4">
+            <div class="row">
+                @RenderBody()
+            </div>
+        </div>
+    </section>
+
+    <footer style="background-color: #2c3e50; color: white; text-align: center; padding: 20px; margin-top: 40px;">
+        <p>&copy; 2026 HAWI Admin. Bảo lưu mọi quyền.</p>
+    </footer>
+
+    <script src="~/js/jquery.js"></script>
+    <script src="~/js/bootstrap.min.js"></script>
+    <script src="~/js/jquery.scrollUp.min.js"></script>
+    <script src="~/js/price-range.js"></script>
+    <script src="~/js/jquery.prettyPhoto.js"></script>
+    <script src="~/js/main.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,79 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using shopping_TTDN.Models;
+using System.Text.Json;
+
+namespace shopping_TTDN.Controllers
+{
+    public class CartController : Controller
+    {
+        private const string SessionCartKey = "CartItems";
+
+        public IActionResult Index()
+        {
+            var cart = GetCartFromSession();
+            return View(cart);
+        }
+
+        public IActionResult Checkout()
+        {
+            var cart = GetCartFromSession();
+            return View("~/Views/Checkout/Index.cshtml", cart);
+        }
+
+        [HttpPost]
+        public IActionResult Add(int productId, string name, string image, decimal price)
+        {
+            var cart = GetCartFromSession();
+            var item = cart.FirstOrDefault(c => c.ProductId == productId);
+            if (item == null)
+            {
+                cart.Add(new CartItemModel { ProductId = productId, Name = name, Image = image, Price = price, Quantity = 1 });
+            }
+            else
+            {
+                item.Quantity++;
+            }
+            SaveCartToSession(cart);
+            return Json(new { success = true, count = cart.Sum(c => c.Quantity) });
+        }
+
+        [HttpPost]
+        public IActionResult Remove(int productId)
+        {
+            var cart = GetCartFromSession();
+            var item = cart.FirstOrDefault(c => c.ProductId == productId);
+            if (item != null)
+            {
+                cart.Remove(item);
+                SaveCartToSession(cart);
+            }
+            return Json(new { success = true, count = cart.Sum(c => c.Quantity) });
+        }
+
+        [HttpPost]
+        public IActionResult Update(int productId, int quantity)
+        {
+            var cart = GetCartFromSession();
+            var item = cart.FirstOrDefault(c => c.ProductId == productId);
+            if (item != null)
+            {
+                item.Quantity = Math.Max(1, quantity);
+                SaveCartToSession(cart);
+            }
+            return Json(new { success = true });
+        }
+
+        private List<CartItemModel> GetCartFromSession()
+        {
+            var json = HttpContext.Session.GetString(SessionCartKey);
+            if (string.IsNullOrEmpty(json)) return new List<CartItemModel>();
+            return JsonSerializer.Deserialize<List<CartItemModel>>(json) ?? new List<CartItemModel>();
+        }
+
+        private void SaveCartToSession(List<CartItemModel> cart)
+        {
+            var json = JsonSerializer.Serialize(cart);
+            HttpContext.Session.SetString(SessionCartKey, json);
+        }
+    }
+}

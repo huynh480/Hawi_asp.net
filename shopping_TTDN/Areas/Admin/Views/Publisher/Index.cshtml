@@ -1,0 +1,68 @@
+@model IEnumerable<shopping_TTDN.Models.PublisherModel>
+
+@{
+    ViewData["Title"] = "Quan ly Nha xuat ban";
+}
+
+<div class="container-fluid mt-4">
+    <h2>Quan ly Nha xuat ban</h2>
+
+    <p>
+        <a asp-area="Admin" asp-controller="Publisher" asp-action="Create" class="btn btn-primary">Them nha xuat ban moi</a>
+    </p>
+
+    @if (TempData["success"] != null)
+    {
+        <div class="alert alert-success">@TempData["success"]</div>
+    }
+
+    @if (TempData["error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["error"]</div>
+    }
+
+    <table class="table table-bordered table-striped">
+        <thead class="thead-dark">
+            <tr>
+                <th>Ten nha xuat ban</th>
+                <th>Slug</th>
+                <th>Mo ta</th>
+                <th>Trang thai</th>
+                <th>Hanh dong</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td><code>@item.Slug</code></td>
+                        <td>@(item.Description?.Length > 50 ? item.Description.Substring(0, 50) + "..." : item.Description)</td>
+                        <td>
+                            @if (item.Status == 1)
+                            {
+                                <span class="badge bg-success">Kich hoat</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Vo hieu</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-area="Admin" asp-controller="Publisher" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Sua</a>
+                            <a asp-area="Admin" asp-controller="Publisher" asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('Ban chac chan muon xoa nha xuat ban nay?');">Xoa</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-center">Khong co nha xuat ban nao</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

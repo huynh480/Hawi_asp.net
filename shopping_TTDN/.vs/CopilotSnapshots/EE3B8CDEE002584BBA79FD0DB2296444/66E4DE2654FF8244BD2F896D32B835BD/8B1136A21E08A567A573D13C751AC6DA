@@ -1,0 +1,175 @@
+﻿@model shopping_TTDN.Models.ViewModels.CartItemViewModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section id="cart_items">
+    <div class="container">
+        <div class="breadcrumbs">
+            <ol class="breadcrumb">
+                <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="active">Shopping Cart</li>
+            </ol>
+        </div>
+
+        @if (Model?.CartItems == null || !Model.CartItems.Any())
+        {
+            <div class="alert alert-warning text-center">
+                <p>Giỏ hàng của bạn trống.</p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Quay lại mua hàng</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive cart_info">
+                <table class="table table-condensed">
+                    <thead>
+                        <tr class="cart_menu">
+                            <td class="image">Sản phẩm</td>
+                            <td class="description"></td>
+                            <td class="price">Giá</td>
+                            <td class="quantity">Số lượng</td>
+                            <td class="total">Thành tiền</td>
+                            <td></td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.CartItems)
+                        {
+                            <tr data-product-id="@item.ProductId">
+                                <td class="cart_product">
+                                    <a href="#">
+                                        <img src="~/images/@item.Image" alt="@item.Name" style="width:80px; height:100px; object-fit:cover;" />
+                                    </a>
+                                </td>
+                                <td class="cart_description">
+                                    <h4><a href="#">@item.Name</a></h4>
+                                    <p>ID: @item.ProductId</p>
+                                </td>
+                                <td class="cart_price">
+                                    <p>@item.Price.ToString("#,##0") đ</p>
+                                </td>
+                                <td class="cart_quantity">
+                                    <div class="cart_quantity_button" style="display: flex; gap: 5px; align-items: center;">
+                                        <a class="btn btn-sm btn-outline-secondary qty-decrease" href="javascript:;">-</a>
+                                        <input type="number" class="form-control qty-input" value="@item.Quantity" min="1" style="width: 80px; text-align: center;" />
+                                        <a class="btn btn-sm btn-outline-secondary qty-increase" href="javascript:;">+</a>
+                                    </div>
+                                </td>
+                                <td class="cart_total">
+                                    <p class="cart_total_price">@(item.Price * item.Quantity).ToString("#,##0") đ</p>
+                                </td>
+                                <td class="cart_delete">
+                                    <a class="btn btn-danger btn-sm btn-remove" href="javascript:;"><i class="fa fa-times"></i></a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-6">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-default continue-shopping">
+                        <i class="fa fa-arrow-left"></i> Tiếp tục mua hàng
+                    </a>
+                </div>
+                <div class="col-sm-6">
+                    <div class="total_area">
+                        <ul>
+                            <li>Tổng cộng <span>@Model.GrandTotal.ToString("#,##0") đ</span></li>
+                        </ul>
+                        <a asp-controller="Cart" asp-action="Checkout" class="btn btn-default checkout">Thanh toán</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts{
+    <script>
+        async function apiCall(url, method, data = null) {
+            const options = {
+                method: method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (data) options.body = JSON.stringify(data);
+            
+            const res = await fetch(url, options);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        }
+
+        // Tăng số lượng
+        document.querySelectorAll('.qty-increase').forEach(btn => {
+            btn.addEventListener('click', async function (e) {
+                e.preventDefault();
+                const row = this.closest('tr');
+                const productId = parseInt(row.getAttribute('data-product-id'));
+                const input = row.querySelector('.qty-input');
+                const qty = parseInt(input.value) + 1;
+
+                try {
+                    await apiCall('/Cart/Update', 'POST', { productId: productId, quantity: qty });
+                    location.reload();
+                } catch (err) {
+                    alert('Lỗi: ' + err.message);
+                }
+            });
+        });
+
+        // Giảm số lượng
+        document.querySelectorAll('.qty-decrease').forEach(btn => {
+            btn.addEventListener('click', async function (e) {
+                e.preventDefault();
+                const row = this.closest('tr');
+                const productId = parseInt(row.getAttribute('data-product-id'));
+                const input = row.querySelector('.qty-input');
+                const qty = Math.max(1, parseInt(input.value) - 1);
+
+                try {
+                    await apiCall('/Cart/Update', 'POST', { productId: productId, quantity: qty });
+                    location.reload();
+                } catch (err) {
+                    alert('Lỗi: ' + err.message);
+                }
+            });
+        });
+
+        // Cập nhật khi input thay đổi
+        document.querySelectorAll('.qty-input').forEach(input => {
+            input.addEventListener('change', async function () {
+                const row = this.closest('tr');
+                const productId = parseInt(row.getAttribute('data-product-id'));
+                const qty = Math.max(1, parseInt(this.value) || 1);
+                this.value = qty;
+
+                try {
+                    await apiCall('/Cart/Update', 'POST', { productId: productId, quantity: qty });
+                    location.reload();
+                } catch (err) {
+                    alert('Lỗi: ' + err.message);
+                }
+            });
+        });
+
+        // Xóa sản phẩm
+        document.querySelectorAll('.btn-remove').forEach(btn => {
+            btn.addEventListener('click', async function (e) {
+                e.preventDefault();
+                if (!confirm('Bạn chắc chắn muốn xóa?')) return;
+
+                const row = this.closest('tr');
+                const productId = parseInt(row.getAttribute('data-product-id'));
+
+                try {
+                    await apiCall('/Cart/Remove', 'POST', { productId: productId });
+                    location.reload();
+                } catch (err) {
+                    alert('Lỗi: ' + err.message);
+                }
+            });
+        });
+    </script>
+}

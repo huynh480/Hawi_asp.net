@@ -1,0 +1,124 @@
+﻿@using shopping_TTDN.Models.ViewModels
+@model shopping_TTDN.Models.ViewModels.CartItemViewModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<section id="cart_items">
+    <div class="container">
+        <div class="breadcrumbs">
+            <ol class="breadcrumb">
+                <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="active">Shopping Cart</li>
+            </ol>
+        </div>
+
+        <div class="table-responsive cart_info">
+            <table class="table table-condensed">
+                <thead>
+                    <tr class="cart_menu">
+                        <td class="image">Item</td>
+                        <td class="description"></td>
+                        <td class="price">Price</td>
+                        <td class="quantity">Quantity</td>
+                        <td class="total">Total</td>
+                        <td></td>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model == null || Model.CartItems == null || !Model.CartItems.Any())
+                    {
+                        <tr><td colspan="6" class="text-center">Giỏ hàng trống.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model.CartItems)
+                        {
+                            <tr data-id="@item.ProductId">
+                                <td class="cart_product">
+                                    <a href="#"><img src="~/images/@item.Image" alt="" style="width:80px;height:100px;object-fit:cover;" /></a>
+                                </td>
+                                <td class="cart_description">
+                                    <h4><a href="#">@item.Name</a></h4>
+                                </td>
+                                <td class="cart_price">
+                                    <p>@item.Price.ToString("#,##0") đ</p>
+                                </td>
+                                <td class="cart_quantity">
+                                    <div class="cart_quantity_button d-flex align-items-center">
+                                        <button class="btn btn-sm btn-outline-secondary me-2 btn-decrease">-</button>
+                                        <input class="cart_quantity_input form-control text-center" type="number" value="@item.Quantity" min="1" style="width:80px;" />
+                                        <button class="btn btn-sm btn-outline-secondary ms-2 btn-increase">+</button>
+                                    </div>
+                                </td>
+                                <td class="cart_total">
+                                    <p class="cart_total_price">@(item.Price * item.Quantity).ToString("#,##0") đ</p>
+                                </td>
+                                <td class="cart_delete">
+                                    <button class="btn btn-danger btn-sm btn-remove"><i class="fa fa-times"></i></button>
+                                </td>
+                            </tr>
+                        }
+                        <tr>
+                            <td colspan="4"></td>
+                            <td colspan="2" class="text-end"><strong>Tổng: <span id="cart-sum">@Model.GrandTotal.ToString("#,##0") đ</span></strong></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+@section Scripts{
+    <script>
+        async function postJson(url, data){
+            const res = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
+            if(!res.ok){
+                const text = await res.text();
+                throw new Error(`HTTP ${res.status}: ${text}`);
+            }
+            return res.json();
+        }
+
+        document.querySelectorAll('.btn-increase').forEach(btn => btn.addEventListener('click', async e => {
+            const row = e.target.closest('tr');
+            const id = parseInt(row.getAttribute('data-id'));
+            const input = row.querySelector('.cart_quantity_input');
+            const q = parseInt(input.value) + 1;
+            try{
+                await postJson('/Cart/Update', { productId: id, quantity: q });
+                location.reload();
+            }catch(err){ console.error(err); alert(err.message); }
+        }));
+
+        document.querySelectorAll('.btn-decrease').forEach(btn => btn.addEventListener('click', async e => {
+            const row = e.target.closest('tr');
+            const id = parseInt(row.getAttribute('data-id'));
+            const input = row.querySelector('.cart_quantity_input');
+            const q = Math.max(1, parseInt(input.value) - 1);
+            try{
+                await postJson('/Cart/Update', { productId: id, quantity: q });
+                location.reload();
+            }catch(err){ console.error(err); alert(err.message); }
+        }));
+
+        document.querySelectorAll('.cart_quantity_input').forEach(inp => inp.addEventListener('change', async e => {
+            const row = e.target.closest('tr');
+            const id = parseInt(row.getAttribute('data-id'));
+            const q = Math.max(1, parseInt(e.target.value) || 1);
+            try{
+                await postJson('/Cart/Update', { productId: id, quantity: q });
+                location.reload();
+            }catch(err){ console.error(err); alert(err.message); }
+        }));
+
+        document.querySelectorAll('.btn-remove').forEach(btn => btn.addEventListener('click', async e => {
+            const row = e.target.closest('tr');
+            const id = parseInt(row.getAttribute('data-id'));
+            try{
+                await postJson('/Cart/Remove', { productId: id });
+                location.reload();
+            }catch(err){ console.error(err); alert(err.message); }
+        }));
+    </script>
+}

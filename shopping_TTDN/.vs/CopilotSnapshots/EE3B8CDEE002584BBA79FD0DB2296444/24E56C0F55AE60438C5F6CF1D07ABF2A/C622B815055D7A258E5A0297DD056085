@@ -1,0 +1,22 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using shopping_TTDN.Respository;
+using shopping_TTDN.Models;
+
+namespace Respository.Components
+{
+    public class PublishersViewComponent : ViewComponent
+    {
+        private readonly DataContext _context;
+        public PublishersViewComponent(DataContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<IViewComponentResult> InvokeAsync()
+        {
+            var pubs = await _context.Publishers.Where(p => p.Status == 1).OrderBy(p => p.Name).ToListAsync();
+            return View(pubs);
+        }
+    }
+}

@@ -1,0 +1,70 @@
+﻿@model shopping_TTDN.Models.ProductModel
+
+@{
+    ViewData["Title"] = "Thêm sách mới";
+}
+
+<div class="container-fluid mt-4">
+    <h2>Thêm sách mới</h2>
+    <hr />
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-area="Admin" asp-controller="Product" asp-action="Create" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Name" class="control-label">Tên sách</label>
+                    <input asp-for="Name" class="form-control" placeholder="Nhập tên sách..." required />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Author" class="control-label">Tác giả</label>
+                    <input asp-for="Author" class="form-control" placeholder="Nhập tên tác giả..." required />
+                    <span asp-validation-for="Author" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Price" class="control-label">Giá tiền</label>
+                    <input asp-for="Price" type="number" class="form-control" required />
+                    <span asp-validation-for="Price" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="CategoryId" class="control-label">Danh mục sách</label>
+                    <select asp-for="CategoryId" class="form-control" asp-items="ViewBag.Categories">
+                        <option value="">-- Chọn danh mục --</option>
+                    </select>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="PublisherId" class="control-label">Nhà xuất bản</label>
+                    <select asp-for="PublisherId" class="form-control" asp-items="ViewBag.Publishers">
+                        <option value="">-- Chọn nhà xuất bản --</option>
+                    </select>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="control-label">Hình ảnh bìa sách</label>
+                    <input type="file" name="ImageUpload" class="form-control-file" accept="image/*" />
+                </div>
+
+                <div class="form-group mt-4">
+                    <button type="submit" class="btn btn-success">Lưu sách</button>
+                    @if (TempData["error"] != null)
+                    {
+                        <div class="alert alert-danger" style="font-size: 16px; font-weight: bold;">
+                            @TempData["error"]
+                        </div>
+                    }
+                    <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

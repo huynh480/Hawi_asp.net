@@ -1,0 +1,36 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using shopping_TTDN.Models;
+using shopping_TTDN.Respository;
+using System.Text.Json;
+using System.IO;
+using shopping_TTDN.Models.ViewModels;
+
+namespace shopping_TTDN.Controllers
+{
+    public class CartController : Controller
+    {
+        private readonly DataContext _dataContext;
+        public CartController(DataContext _context)
+        {
+            _dataContext = _context;
+        }
+
+        public IActionResult Index()
+        {
+            List<CartItemModel> cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+            CartItemViewModel cartVM = new()
+            {
+                CartItems = cartItems,
+                GrandTotal = cartItems.Sum(x => x.Quantity * x.Price)
+            };
+            return View();
+        }
+
+        
+
+        public IActionResult Checkout()
+        {
+            return View("~/Views/Checkout/Index.cshtml");
+        }
+    }
+}

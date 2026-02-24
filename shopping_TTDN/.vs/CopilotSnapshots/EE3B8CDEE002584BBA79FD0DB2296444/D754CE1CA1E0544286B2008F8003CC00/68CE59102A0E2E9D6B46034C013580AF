@@ -1,0 +1,66 @@
+﻿@model IEnumerable<ProductModel>
+<div class="col-sm-3">
+    @Html.Partial("_SideBarPartial")
+</div>
+
+<div class="col-sm-9 padding-right">
+    <div class="features_items">
+        <!--features_items-->
+        <h2 class="title text-center">Features Items</h2>
+        @foreach (var item in Model)
+        {
+        <div class="col-sm-4">
+            <div class="product-image-wrapper">
+                <div class="single-products">
+                    <div class="productinfo text-center">
+                        <img src="~/images/@item.Image" alt="@item.Name" width="100%" />
+                        <h2>@item.Price</h2>
+                        <p>@item.Name</p>
+                        <button type="button" class="btn btn-default add-to-cart" 
+                                data-id="@item.Id" data-name="@item.Name" data-image="@item.Image" data-price="@item.Price">
+                            <i class="fa fa-shopping-cart"></i> Thêm vào giỏ
+                        </button>
+                    </div>
+                   
+                </div>
+                <div class="choose">
+                    <ul class="nav nav-pills nav-justified">
+                        <li><a href="#"><i class="fa fa-plus-square"></i>Add to wishlist</a></li>
+                        <li><a href="#"><i class="fa fa-plus-square"></i>Add to compare</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        }
+
+    </div><!--features_items-->
+
+@section Scripts{
+    <script>
+        async function postJson(url, data){
+            const res = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
+            return res.json();
+        }
+
+        document.querySelectorAll('.add-to-cart').forEach(btn => btn.addEventListener('click', async e => {
+            e.preventDefault();
+            const id = parseInt(btn.getAttribute('data-id'));
+            const name = btn.getAttribute('data-name');
+            const image = btn.getAttribute('data-image');
+            const price = parseFloat(btn.getAttribute('data-price')) || 0;
+
+            const payload = { productId: id, name: name, image: image, price: price, quantity: 1 };
+            try {
+                const result = await postJson('/Cart/Add', payload);
+                if (result && result.success) {
+                    alert('Đã thêm vào giỏ (' + result.count + ')');
+                } else {
+                    alert('Không thể thêm vào giỏ');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Lỗi khi thêm vào giỏ hàng');
+            }
+        }));
+    </script>
+}

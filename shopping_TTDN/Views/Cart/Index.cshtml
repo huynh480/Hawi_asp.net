@@ -1,0 +1,88 @@
+﻿@using shopping_TTDN.Models.ViewModels
+@* 1. SỬA LẠI MODEL CHO KHỚP VỚI CONTROLLER *@
+@model CartItemViewModel
+
+<section id="cart_items">
+    <div class="container">
+        <div class="breadcrumbs">
+            <ol class="breadcrumb">
+                <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="active">Shopping Cart</li>
+            </ol>
+        </div>
+
+        @if (TempData["success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["success"]
+            </div>
+        }
+
+        <div class="table-responsive cart_info">
+            <table class="table table-condensed">
+                <thead>
+                    <tr class="cart_menu">
+                        <td class="image">Sản phẩm</td>
+                        <td class="description"></td>
+                        <td class="price">Giá</td>
+                        <td class="quantity">Số lượng</td>
+                        <td class="total">Thành tiền</td>
+                        <td></td>
+                    </tr>
+                </thead>
+                <tbody>
+                    @* 2. SỬA Model thành Model.CartItems *@
+                    @if (Model.CartItems == null || !Model.CartItems.Any())
+                    {
+                        <tr><td colspan="6" class="text-center">Giỏ hàng của bạn đang trống.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model.CartItems)
+                        {
+                            <tr data-id="@item.ProductId">
+                                <td class="cart_product">
+                                    <a href="#"><img src="~/images/@item.Image" alt="" style="width:80px;height:100px;object-fit:cover;" /></a>
+                                </td>
+                                <td class="cart_description">
+                                    <h4><a href="#">@item.Name</a></h4>
+                                    <p>Mã SP: @item.ProductId</p>
+                                </td>
+                                <td class="cart_price">
+                                    <p>@item.Price.ToString("#,##0") đ</p>
+                                </td>
+                                <td class="cart_quantity">
+                                    <div class="cart_quantity_button d-flex align-items-center">
+                                        @* 3. SỬA NÚT THÀNH THẺ <a> ĐỂ GỌI ĐÚNG HÀM TRONG CONTROLLER *@
+                                        <a class="btn btn-sm btn-outline-secondary me-2" asp-action="Decrease" asp-controller="Cart" asp-route-Id="@item.ProductId">-</a>
+
+                                        <input class="cart_quantity_input form-control text-center" type="number" value="@item.Quantity" readonly style="width:80px;" />
+
+                                        <a class="btn btn-sm btn-outline-secondary ms-2" asp-action="Increase" asp-controller="Cart" asp-route-Id="@item.ProductId">+</a>
+                                    </div>
+                                </td>
+                                <td class="cart_total">
+                                    <p class="cart_total_price">@((item.Price * item.Quantity).ToString("#,##0")) đ</p>
+                                </td>
+                                <td class="cart_delete">
+                                    @* 4. SỬA NÚT XÓA *@
+                                    <a class="btn btn-danger btn-sm" asp-action="Remove" asp-controller="Cart" asp-route-Id="@item.ProductId"><i class="fa fa-times"></i></a>
+                                </td>
+                            </tr>
+                        }
+                        <tr>
+                            <td colspan="4"></td>
+                            <td colspan="2" class="text-end">
+                                @* 5. SỬA CÁCH TÍNH TỔNG TIỀN DÙNG GRANDTOTAL CỦA MODEL *@
+                                <strong>Tổng cộng: <span id="cart-sum" style="color:red; font-size: 18px;">@Model.GrandTotal.ToString("#,##0") đ</span></strong>
+                                <br /><br />
+                                <a class="btn btn-danger" asp-action="Clear" asp-controller="Cart">Xóa sạch giỏ hàng</a>
+                                <a class="btn btn-success" asp-action="Checkout" asp-controller="Cart">Thanh toán</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,51 @@
+﻿@model IEnumerable<shopping_TTDN.Models.ProductModel>
+
+    @{
+    ViewData["Title"] = "Danh sách Sách";
+    }
+
+    <div class="container-fluid mt-4">
+        <h2>Quản lý Sách (HAWI)</h2>
+
+        <p>
+            <a asp-action="Create" asp-controller="Product" class="btn btn-primary">Thêm sách mới</a>
+        </p>
+
+        @if (TempData["success"] != null)
+        {
+        <div class="alert alert-success">@TempData["success"]</div>
+        }
+
+        <table class="table table-bordered table-striped">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Tên sách</th>
+                    <th>Tác giả</th>
+                    <th>Giá</th>
+                    <th>Danh mục</th>
+                    <th>Nhà xuất bản</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                <tr>
+                    <td>
+                        <img src="~/images/@item.Image" width="80" height="100" style="object-fit:cover;" alt="@item.Name" />
+                    </td>
+                    <td>@item.Name</td>
+                    <td>@item.Author</td>
+                    <td>@item.Price.ToString("#,##0") đ</td>
+                    <td>@item.Category.Name</td>
+                    <td>@item.Publisher.Name</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Sửa</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc chắn muốn xóa cuốn sách này?');">Xóa</a>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>

@@ -1,0 +1,98 @@
+/* _content/shopping_TTDN/Areas/Admin/Views/Shared/_Layout.cshtml.rz.scp.css */
+/* Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
+for details on configuring this project to bundle and minify static web assets. */
+
+a.navbar-brand[b-qgryv647uq] {
+  white-space: normal;
+  text-align: center;
+  word-break: break-all;
+}
+
+a[b-qgryv647uq] {
+  color: #0077cc;
+}
+
+.btn-primary[b-qgryv647uq] {
+  color: #fff;
+  background-color: #1b6ec2;
+  border-color: #1861ac;
+}
+
+.nav-pills .nav-link.active[b-qgryv647uq], .nav-pills .show > .nav-link[b-qgryv647uq] {
+  color: #fff;
+  background-color: #1b6ec2;
+  border-color: #1861ac;
+}
+
+.border-top[b-qgryv647uq] {
+  border-top: 1px solid #e5e5e5;
+}
+.border-bottom[b-qgryv647uq] {
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.box-shadow[b-qgryv647uq] {
+  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
+}
+
+button.accept-policy[b-qgryv647uq] {
+  font-size: 1rem;
+  line-height: inherit;
+}
+
+.footer[b-qgryv647uq] {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  white-space: nowrap;
+  line-height: 60px;
+}
+/* _content/shopping_TTDN/Views/Shared/_Layout.cshtml.rz.scp.css */
+/* Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
+for details on configuring this project to bundle and minify static web assets. */
+
+a.navbar-brand[b-ysd349rnst] {
+  white-space: normal;
+  text-align: center;
+  word-break: break-all;
+}
+
+a[b-ysd349rnst] {
+  color: #0077cc;
+}
+
+.btn-primary[b-ysd349rnst] {
+  color: #fff;
+  background-color: #1b6ec2;
+  border-color: #1861ac;
+}
+
+.nav-pills .nav-link.active[b-ysd349rnst], .nav-pills .show > .nav-link[b-ysd349rnst] {
+  color: #fff;
+  background-color: #1b6ec2;
+  border-color: #1861ac;
+}
+
+.border-top[b-ysd349rnst] {
+  border-top: 1px solid #e5e5e5;
+}
+.border-bottom[b-ysd349rnst] {
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.box-shadow[b-ysd349rnst] {
+  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
+}
+
+button.accept-policy[b-ysd349rnst] {
+  font-size: 1rem;
+  line-height: inherit;
+}
+
+.footer[b-ysd349rnst] {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  white-space: nowrap;
+  line-height: 60px;
+}

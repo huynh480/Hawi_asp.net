@@ -1,0 +1,22 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using shopping_TTDN.Respository;
+using shopping_TTDN.Models;
+
+namespace Respository.Components
+{
+    public class CategoriesViewComponent : ViewComponent
+    {
+        private readonly DataContext _context;
+        public CategoriesViewComponent(DataContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<IViewComponentResult> InvokeAsync()
+        {
+            var categories = await _context.Categories.Where(c => c.Status == 1).OrderBy(c => c.Name).ToListAsync();
+            return View(categories);
+        }
+    }
+}

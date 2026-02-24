@@ -1,0 +1,6 @@
+﻿namespace shopping_TTDN.Models
+{
+    public class CartItemModel
+    {
+    }
+}
